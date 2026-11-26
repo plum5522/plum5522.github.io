@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aryan Bharti (plain version)</title>
+<meta name="description" content="Aryan Bharti, IT student at Manipal Institute of Technology who builds backend systems. Projects: FraudShield v2, Verify, SwaramPay.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Aryan Bharti">
+<meta property="og:description" content="Backend projects: FraudShield v2, Verify and SwaramPay.">
+<meta property="og:image" content="https://plum5522.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: "Schoolbell"; src: url(fonts/schoolbell.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  :root { --board: #13202a; --blue: #8ea8c6; --peach: #d8977a; --butter: #d8cb8e; --grey: #c4c0b9; --white: #ebe6da; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--board); color: var(--white);
+    font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: 18px; line-height: 1.65;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 48px 24px 80px; }
+  a { color: var(--butter); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px dashed var(--butter); outline-offset: 4px; }
+  h1, h2, h3 { font-family: "Schoolbell", cursive; font-weight: 400; line-height: 1.1; }
+  h1 { font-size: clamp(48px, 9vw, 76px); margin: 0 0 8px; color: var(--butter); }
+  h2 { font-size: 40px; margin: 56px 0 4px; }
+  h3 { font-size: 26px; margin: 26px 0 2px; color: var(--grey); }
+  p { margin: 8px 0; }
+  .lede { font-size: 21px; }
+  .meta { color: var(--grey); font-size: 15px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; padding: 0; list-style: none; font-family: "Schoolbell", cursive; font-size: 22px; }
+  .top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: "Schoolbell", cursive; font-size: 21px; margin-bottom: 40px; }
+  #airender h2 { color: var(--blue); }
+  #fraudshield h2 { color: var(--peach); }
+  #verify h2 { color: var(--blue); }
+  #swarampay h2 { color: var(--butter); }
+  #contact h2 { color: var(--peach); }
+  hr { border: 0; border-top: 2px dashed rgba(196, 192, 185, .35); margin: 48px 0 0; }
+  footer { color: var(--grey); font-size: 14px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="index.html">Take the rocket instead</a>
+    <a href="resume.pdf">Resume (PDF)</a>
+  </div>
+
+  <h1>Aryan Bharti</h1>
+  <p class="lede">I study Information Technology at Manipal Institute of Technology (graduating 2028). I build backend systems, then test whether they really work.</p>
+  <ul class="links">
+    <li><a href="mailto:aryanbharti165@gmail.com">Email</a></li>
+    <li><a href="https://github.com/plum5522">GitHub</a></li>
+    <li><a href="https://linkedin.com/in/aryan-bharti-798587239">LinkedIn</a></li>
+    <li><a href="https://leetcode.com/u/plum5522">LeetCode</a></li>
+  </ul>
+
+  <section id="airender">
+    <h2>aiRender</h2>
+    <p class="meta">Internship, aiRender / Healthstream, since July 2026</p>
+    <p>One of 11 finalists selected for a one-year internship on AI-driven 3D holographic video conferencing. I work on 3D reconstruction and rendering pipeline components for real-time video calls. Details are under NDA.</p>
+  </section>
+
+  <section id="fraudshield">
+    <h2>FraudShield v2</h2>
+    <p class="meta">Solo project, 2026. Python, FastAPI, PostgreSQL, SQLAlchemy, scikit-learn, Docker, GitHub Actions, Azure Container Apps. <a href="https://github.com/plum5522/fraudshieldv2">Code on GitHub</a></p>
+    <p>An API that spots scam messages before someone pays a fake UPI ID. A clean rebuild of my hackathon project, deployed on Azure.</p>
+    <h3>A message comes in</h3>
+    <p>The FastAPI service pulls out every UPI ID, phone number and link in a suspicious SMS before anything else happens.</p>
+    <h3>Two signals, one verdict</h3>
+    <p>A TF-IDF and logistic regression model scores the wording, and crowd reports score the UPI IDs, numbers and links. Together they catch a reworded scam once its UPI ID has been reported. On a dataset it never saw, AUC fell from 0.997 to 0.92, and I report both.</p>
+    <h3>Votes that can't be gamed</h3>
+    <p>Reporter IDs are HMAC-hashed, requests have a sliding-window rate limit, and PostgreSQL allows one vote per person per identifier (UNIQUE plus ON CONFLICT). I fired 50 reports at once to prove it.</p>
+    <h3>Ships only when tests pass</h3>
+    <p>GitHub Actions runs 66 tests against a real Postgres. Only an image that passed gets pushed and deployed to Azure Container Apps.</p>
+  </section>
+
+  <section id="verify">
+    <h2>Verify</h2>
+    <p class="meta">Solo project, 2026. Python, PyTorch, CLIP, FastAPI, SQLite. <a href="https://github.com/plum5522/verify">Code on GitHub</a></p>
+    <p>Checks whether an image is AI-generated, built for photos forwarded around family WhatsApp groups.</p>
+    <h3>Upload, hash, cache</h3>
+    <p>Uploads are validated and hashed with SHA-256. Results are cached by hash plus model version, so a model update never serves a stale answer. Median response is 190 ms on a CPU.</p>
+    <h3>Swappable models</h3>
+    <p>Detectors sit behind a registry: a fine-tuned EfficientNet-B0 and a frozen CLIP ViT-L/14 linear probe. Scores near the middle come back as "inconclusive" instead of a guess.</p>
+    <h3>The honest result</h3>
+    <p>On held-out data the detectors scored 97 to 99.8%. On four newer generators the best AUC was 0.69. Splits were made per image pair so near-duplicates couldn't leak.</p>
+    <h3>Why it's needed</h3>
+    <p>One WhatsApp forward stripped the C2PA and IPTC AI labels from 17 of the 17 images I tested, so the image itself has to be checked.</p>
+  </section>
+
+  <section id="swarampay">
+    <h2>SwaramPay</h2>
+    <p class="meta">Team hackathon project, 2026. Winner, Sarvam AI Track, HackPrix Season 3. Python, SpeechBrain (ECAPA-TDNN), Twilio, Sarvam AI. <a href="https://github.com/sarangan19/swaramPay">Team repo on GitHub</a></p>
+    <p>UPI payments by voice over a basic phone call, in 9 Indian languages, for people without smartphones. My part was the voice login.</p>
+    <h3>Voice to numbers</h3>
+    <p>SpeechBrain's ECAPA-TDNN model turns a few seconds of speech into an embedding that captures how someone sounds.</p>
+    <h3>Is it really you?</h3>
+    <p>The caller's embedding is compared with the one saved at enrollment using cosine similarity. I tuned the cut-off on live calls, trading off letting impostors in against locking real users out. Large transfers also need a spoken PIN.</p>
+  </section>
+
+  <section id="more">
+    <h2>Also</h2>
+    <p>200+ problems solved on <a href="https://leetcode.com/u/plum5522">LeetCode</a> in C++. Published in the Journal of Young Physicists (2023) and presented at the Harvard Science Research Conference. CGPA 9.08, MIT Achiever's Scholarship.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Say hi</h2>
+    <p>I'm looking for software engineering internships for Summer 2027. The fastest way to reach me is <a href="mailto:aryanbharti165@gmail.com">email</a>.</p>
+  </section>
+
+  <hr>
+  <footer>Chalk style inspired by the "Something Just Like This" lyric video by The Chainsmokers &amp; Coldplay. All drawings are original. Fonts: Schoolbell and Atkinson Hyperlegible (SIL Open Font License).</footer>
+</main>
+</body>
+</html>

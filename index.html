@@ -1,530 +1,1136 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Aryan Bharti — Personal Profile</title>
-  <meta name="description" content="Personal profile of Aryan Bharti, B.Tech Information Technology student at Manipal Institute of Technology and software development intern." />
-  <meta name="author" content="Aryan Bharti" />
-  <link rel="icon" type="image/png" href="images/favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aryan Bharti</title>
+<meta name="description" content="Aryan Bharti, IT student at Manipal Institute of Technology who builds backend systems. Projects: FraudShield v2, Verify, SwaramPay.">
+<link rel="preload" href="fonts/schoolbell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aryan Bharti">
+<meta property="og:description" content="Ride a cardboard rocket through my projects: FraudShield v2, Verify and SwaramPay.">
+<meta property="og:url" content="https://plum5522.github.io/">
+<meta property="og:image" content="https://plum5522.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: "Schoolbell"; src: url(fonts/schoolbell.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  :root {
+    --board: #13202a;
+    --board-deep: #0d161d;
+    --blue: #8ea8c6;
+    --peach: #d8977a;
+    --butter: #d8cb8e;
+    --grey: #c4c0b9;
+    --white: #ebe6da;
+    --grain: none;
+    --gx: 0px; --gy: 0px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--board-deep); }
+  body {
+    color: var(--white);
+    font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+    font-size: 17px; line-height: 1.6;
+  }
+  a { color: var(--butter); }
+  :focus-visible { outline: 3px dashed var(--butter); outline-offset: 4px; border-radius: 6px; }
+
+  /* the tall scroller gives us vertical scroll; the stage stays pinned and pans sideways */
+  #scroller { position: relative; }
+  #stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 45%, var(--board) 0%, #111c25 60%, var(--board-deep) 100%);
+  }
+  .layer { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; pointer-events: none; }
+  #world { position: absolute; top: 0; left: 0; height: 100%; display: flex; will-change: transform; }
+
+  .stop, .gap { position: relative; flex: none; height: 100%; }
+  .stop { width: 100vw; }
+  .gap { width: 55vw; }
+
+  .art {
+    position: absolute; left: 63%; top: 54%; transform: translate(-50%, -50%);
+    width: min(56vh, 38vw); aspect-ratio: 1;
+  }
+  .art svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .words {
+    position: absolute; left: 6vw; top: 50%; transform: translateY(-50%);
+    width: min(42vw, 640px);
+  }
+
+  /* handwritten chalk lines */
+  .chalk {
+    font-family: "Schoolbell", "Comic Sans MS", cursive;
+    -webkit-mask-image: var(--grain); mask-image: var(--grain);
+    -webkit-mask-size: 180px 180px; mask-size: 180px 180px;
+    -webkit-mask-position: var(--gx) var(--gy); mask-position: var(--gx) var(--gy);
+    text-shadow: 0 0 1.5px currentColor;
+  }
+  .write { display: block; margin: 0; font-weight: 400; line-height: 1.15; }
+  .write .word { display: inline-block; white-space: nowrap; }
+  .write .ch { display: inline-block; opacity: 0; transition: opacity .12s linear; }
+  .write .ch.on { opacity: 1; }
+  .title { font-size: clamp(44px, 6.4vw, 104px); margin-bottom: .18em; }
+  .line { font-size: clamp(20px, 2.3vw, 34px); margin: .28em 0; }
+  .intro .line { font-size: clamp(26px, 3.6vw, 56px); margin: .2em 0; }
+  .intro .title { font-size: clamp(48px, 7.4vw, 120px); }
+  .c-blue { color: var(--blue); } .c-peach { color: var(--peach); } .c-butter { color: var(--butter); } .c-grey { color: var(--grey); }
+  .dim { opacity: .55; transition: opacity .4s; }
+
+  .after { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 18px; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+  .after.on { opacity: 1; transform: none; }
+  .btn {
+    font-family: "Schoolbell", cursive; font-size: clamp(20px, 1.9vw, 28px);
+    color: var(--board); background: var(--butter); border: 0; cursor: pointer; text-decoration: none;
+    padding: 2px 18px 4px; border-radius: 18px 10px 20px 12px / 12px 20px 10px 18px;
+  }
+  .btn.ghost { background: transparent; color: var(--butter); box-shadow: inset 0 0 0 2.5px var(--butter); }
+
+  /* nav */
+  nav {
+    position: fixed; z-index: 20; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; gap: 22px; padding: 14px 4vw;
+    font-family: "Schoolbell", cursive; font-size: 21px;
+  }
+  nav .me { margin-right: auto; color: var(--white); text-decoration: none; font-size: 24px; }
+  nav button.stoplink { all: unset; cursor: pointer; color: var(--grey); opacity: .8; }
+  nav button.stoplink:hover, nav button.stoplink.here { color: var(--butter); opacity: 1; }
+  nav button.stoplink:focus-visible { outline: 3px dashed var(--butter); outline-offset: 4px; }
+  nav a.plain { color: var(--grey); opacity: .8; text-decoration: underline dashed 1.5px; text-underline-offset: 5px; }
+  nav a.plain:hover { color: var(--butter); opacity: 1; }
+  nav .resume { font-size: 20px; }
+
+  /* journey map at the bottom */
+  #map { position: fixed; z-index: 20; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(420px, 70vw); height: 22px; pointer-events: none; }
+
+  #kid { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 5; pointer-events: none; }
+
+  footer.credit {
+    position: absolute; right: 4vw; bottom: 54px; max-width: 34ch; text-align: right;
+    font-size: 13px; color: var(--grey); opacity: .7;
+  }
+
+  /* inside a planet: the project tour */
+  #inside {
+    position: absolute; inset: 0; z-index: 15; --ix: 50%; --iy: 50%;
+    background: radial-gradient(110% 90% at 60% 40%, #172735 0%, var(--board) 55%, var(--board-deep) 100%);
+    clip-path: circle(0px at var(--ix) var(--iy));
+    transition: clip-path .8s cubic-bezier(.6, 0, .3, 1);
+  }
+  #inside[hidden] { display: none; }
+  #inside.open { clip-path: circle(150vmax at var(--ix) var(--iy)); }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #scene .part { opacity: .38; transition: opacity .45s; }
+  #scene .part.on { opacity: 1; }
+  #scene .ink { transition: stroke-dashoffset 1.1s ease-out; }
+  .tour-card { position: absolute; left: 6vw; top: 50%; transform: translateY(-50%); width: min(36vw, 520px); --accent: var(--butter); }
+  .tour-step { margin: 0; font-size: 21px; color: var(--grey); }
+  .tour-card h3 { font-family: "Schoolbell", cursive; font-weight: 400; font-size: clamp(36px, 4.2vw, 64px); line-height: 1.05; margin: .12em 0 .35em; color: var(--accent); }
+  .tour-body { margin: 0; max-width: 46ch; font-size: 18px; }
+  .tour-extra:not(:empty) { margin-top: 16px; }
+  .tour-nav { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+  .tour-nav .btn[disabled] { opacity: .35; cursor: default; }
+  .tour-card.swap > * { animation: cardIn .5s both; }
+  .tour-card.swap > *:nth-child(2) { animation-delay: .05s; }
+  .tour-card.swap > *:nth-child(3) { animation-delay: .1s; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } }
+  body.touring nav, body.touring #map { visibility: hidden; }
+
+  @media (max-width: 1000px) { nav button.stoplink { display: none; } }
+  @media (max-width: 760px) {
+    nav { gap: 14px; }
+    .art { left: 50%; top: 35%; width: min(34vh, 68vw); }
+    .words { left: 7vw; right: 7vw; width: auto; top: 57%; transform: none; }
+    .intro .words { top: 50%; }
+    .gap { width: 70vw; }
+    footer.credit { left: 7vw; right: 7vw; bottom: 50px; text-align: left; max-width: none; }
+    .tour-card {
+      left: 4vw; right: 4vw; width: auto; top: auto; bottom: 20px; transform: none;
+      background: rgba(19, 32, 42, .94); padding: 16px 18px 18px;
+      border-radius: 22px 14px 26px 16px / 16px 26px 14px 22px; box-shadow: inset 0 0 0 2.5px var(--accent);
+    }
+    .tour-body { font-size: 16px; }
+    .tour-nav { margin-top: 16px; }
+  }
+
+  .sway { transform-box: view-box; transform-origin: 50% 50%; animation: sway 7s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  .pulse { transform-box: view-box; transform-origin: 50% 50%; animation: pulse 1.6s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(.97); } to { transform: scale(1.04); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sway, .pulse { animation: none; }
+    #inside, #scene .ink { transition: none; }
+    .tour-card.swap > * { animation: none; }
+    .write .ch, .after { transition: none; }
+  }
+</style>
 </head>
 <body>
 
-  <a class="skip-link" href="#about">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- chalk: wobbly edges, then eaten by grain so it looks like chalk on a board -->
+    <filter id="chalk" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence id="boil" type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="1" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="1" seed="4" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -0.75" result="gm"/>
+      <feComposite in="d" in2="gm" operator="in" result="c"/>
+      <feGaussianBlur in="c" stdDeviation="0.3"/>
+    </filter>
+    <filter id="chalkStill" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="1" seed="8" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -0.75" result="gm"/>
+      <feComposite in="d" in2="gm" operator="in"/>
+    </filter>
+  </defs>
+</svg>
 
-  <!-- ============ NAVIGATION ============ -->
-  <header class="nav-wrap">
-    <nav class="nav" aria-label="Main navigation">
-      <a class="brand" href="#home">
-        <span class="brand-mark">AB</span>
-        <span class="brand-name">Aryan Bharti</span>
-      </a>
+<nav aria-label="Jump to">
+  <a class="me chalk" href="#top" data-go="0">Aryan Bharti</a>
+  <button class="stoplink" data-go="1">aiRender</button>
+  <button class="stoplink" data-go="2">FraudShield</button>
+  <button class="stoplink" data-go="3">Verify</button>
+  <button class="stoplink" data-go="4">SwaramPay</button>
+  <button class="stoplink" data-go="5">Say hi</button>
+  <a class="stoplink plain" href="plain.html">plain version</a>
+  <a class="btn resume" href="resume.pdf">Resume</a>
+</nav>
 
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
+<noscript><p style="position:relative;z-index:30;padding:90px 6vw 0;font-size:20px">This page needs JavaScript for the flight. <a href="plain.html">Read the plain version</a>.</p></noscript>
 
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#about">About</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#interests">Interests</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li class="nav-theme">
-          <button class="theme-btn" id="themeBtn" aria-label="Switch to light theme" title="Switch theme">
-            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M2 12h2.6M19.4 12H22M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"/></svg>
-          </button>
-        </li>
-      </ul>
-    </nav>
-  </header>
+<div id="scroller">
+  <div id="stage">
+    <svg class="layer" id="far" aria-hidden="true"></svg>
+    <svg class="layer" id="mid" aria-hidden="true"></svg>
 
-  <main>
+    <div id="world">
+      <svg class="layer" id="trail" aria-hidden="true"></svg>
 
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="home">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="container hero-inner">
-
-        <div class="hero-text">
-          <p class="eyebrow">Hello, I'm</p>
-          <h1 class="hero-name">Aryan Bharti</h1>
-          <p class="hero-role">
-            B.Tech Information Technology <span class="sep">·</span> Software Development Intern
-          </p>
-          <p class="hero-intro">
-            I'm a second-year IT undergraduate at <strong>Manipal Institute of Technology</strong> who likes
-            building things that reach real people — fraud detection for UPI users, voice payments for
-            feature-phone owners, and 3D rendering pipelines. I work mostly in C++, Python and Azure,
-            and I'm happiest somewhere between a hackathon deadline and a LeetCode problem.
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#contact">Get in touch</a>
-            <a class="btn btn-ghost" href="#experience">See my work</a>
-          </div>
-
-          <ul class="hero-stats">
-            <li><span class="stat-value">9.08</span><span class="stat-label">CGPA at MIT</span></li>
-            <li><span class="stat-value">94%</span><span class="stat-label">Class XII, DPS RKP</span></li>
-            <li><span class="stat-value">1st</span><span class="stat-label">Sarvam AI Track, HackPrix 3</span></li>
-          </ul>
+      <section class="stop intro" id="top" aria-label="Introduction">
+        <div class="words">
+          <h1 class="write title chalk" data-multi>hi, I'm Aryan</h1>
+          <p class="write line chalk c-blue">I study IT at Manipal</p>
+          <p class="write line chalk c-butter">I build backend systems</p>
+          <p class="write line chalk c-peach">and then I check if they really work</p>
+          <p class="write line chalk c-butter">scroll, and let's fly</p>
         </div>
+        <div class="art"><svg class="planet" data-planet="earth" viewBox="-160 -160 320 320" role="img" aria-label="Chalk drawing of Earth"></svg></div>
+      </section>
 
-        <div class="hero-photo">
-          <div class="photo-frame">
-            <img src="images/profile.jpg"
-                 alt="Portrait photograph of Aryan Bharti"
-                 width="560" height="605" />
-          </div>
-          <p class="photo-caption">Manipal, India</p>
+      <div class="gap" data-deco="moon"></div>
+
+      <section class="stop" aria-label="aiRender internship">
+        <div class="words">
+          <h2 class="write title chalk" data-multi>aiRender</h2>
+          <p class="write line chalk c-blue">my internship, since July 2026</p>
+          <p class="write line chalk c-butter">one of 11 finalists picked for it</p>
+          <p class="write line chalk c-peach">3D holographic video calls, with AI</p>
+          <p class="write line chalk c-grey">I work on 3D reconstruction and rendering. the rest is under NDA</p>
         </div>
+        <div class="art"><svg class="planet" data-planet="airender" viewBox="-160 -160 320 320" role="img" aria-label="Chalk wireframe moon, like a 3D model"></svg></div>
+      </section>
 
-      </div>
-    </section>
+      <div class="gap" data-deco="comet"></div>
 
-    <!-- ============ ABOUT ============ -->
-    <section class="section" id="about">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">01 — Who I am</p>
-          <h2>About Me</h2>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-text card">
-            <p>
-              I'm an Information Technology student at Manipal Institute of Technology, currently in the
-              middle of a one-year software development internship at <strong>aiRender / Healthstream</strong>,
-              where I was selected as one of 11 finalists to work on AI-driven 3D holographic video conferencing.
-            </p>
-            <p>
-              Most of what I've built started at a hackathon. <strong>FraudShield India</strong> came out of asking
-              what happens to the 230 million people exposed to UPI scams, and <strong>SwaramPay</strong> came out of
-              asking what payments look like for someone without a smartphone. Both forced me to learn
-              things properly — event-driven backends, LLM classification across Hindi and Hinglish,
-              speaker-verification models — rather than just well enough for a demo.
-            </p>
-            <p>
-              Outside coursework I practise DSA in C++ on LeetCode, and I've spent time as a volunteer
-              educator with the <strong>Veer Eklavya Foundation</strong>, teaching and mentoring school students in Bihar.
-              Before all this I co-authored a paper on cosmic-ray detection using plastic scintillators and SiPMs,
-              which I presented at the Harvard Science Research Conference.
-            </p>
-          </div>
-
-          <aside class="about-facts">
-            <h3 class="facts-title">Quick facts</h3>
-            <dl class="facts-list">
-              <div><dt>Location</dt><dd>Manipal, Karnataka, India</dd></div>
-              <div><dt>Degree</dt><dd>B.Tech, Information Technology</dd></div>
-              <div><dt>Graduating</dt><dd>May 2028</dd></div>
-              <div><dt>Focus</dt><dd>Backend, cloud &amp; applied AI</dd></div>
-              <div><dt>Languages</dt><dd>English, Hindi</dd></div>
-              <div><dt>Open to</dt><dd>Internships &amp; collaborations</dd></div>
-            </dl>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ EDUCATION ============ -->
-    <section class="section section-alt" id="education">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">02 — Academics</p>
-          <h2>Education</h2>
-        </div>
-
-        <ol class="timeline">
-          <li class="timeline-item">
-            <div class="card timeline-card">
-              <div class="tl-head">
-                <div>
-                  <h3>Manipal Institute of Technology</h3>
-                  <p class="tl-sub">B.Tech, Information Technology</p>
-                </div>
-                <div class="tl-meta">
-                  <span class="badge">Expected May 2028</span>
-                  <span class="tl-place">Manipal, India</span>
-                </div>
-              </div>
-              <p class="tl-grade"><strong>CGPA 9.08 / 10</strong> · MIT Achiever's Scholarship for academic excellence</p>
-              <div class="chip-row" aria-label="Relevant coursework">
-                <span class="chip">Data Structures</span>
-                <span class="chip">Algorithm Analysis</span>
-                <span class="chip">Operating Systems</span>
-                <span class="chip">Database Systems</span>
-                <span class="chip">Artificial Intelligence</span>
-                <span class="chip">Computer Networks</span>
-                <span class="chip">OOP (Java, C++)</span>
-                <span class="chip">Computer Architecture</span>
-              </div>
-            </div>
-          </li>
-
-          <li class="timeline-item">
-            <div class="card timeline-card">
-              <div class="tl-head">
-                <div>
-                  <h3>Delhi Public School — R.K. Puram</h3>
-                  <p class="tl-sub">Class XII · PCM with Computer Science</p>
-                </div>
-                <div class="tl-meta">
-                  <span class="badge">May 2023</span>
-                  <span class="tl-place">New Delhi, India</span>
-                </div>
-              </div>
-              <p class="tl-grade"><strong>94%</strong> · Green Badge for Academic Excellence</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ============ EXPERIENCE + PROJECTS ============ -->
-    <section class="section" id="experience">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">03 — Professional</p>
-          <h2>Experience</h2>
-        </div>
-
-        <article class="card exp-card">
-          <div class="tl-head">
-            <div>
-              <h3>aiRender / Healthstream</h3>
-              <p class="tl-sub">Software Development Intern</p>
-            </div>
-            <div class="tl-meta">
-              <span class="badge badge-live">July 2026 — Present</span>
-              <span class="tl-place">Remote</span>
-            </div>
-          </div>
-          <ul class="bullets">
-            <li>Selected among <strong>11 finalists</strong> for a one-year internship on AI-driven 3D holographic video conferencing at aiRender Technology.</li>
-            <li>Working on 3D reconstruction and rendering pipeline components for real-time video transmission; specific objectives confidential under NDA.</li>
-          </ul>
-        </article>
-
-        <h3 class="sub-head">Selected Projects</h3>
-
-        <div class="project-grid">
-          <article class="card project-card">
-            <div class="proj-top">
-              <h4>FraudShield India</h4>
-              <span class="badge">Hackathon · 2026</span>
-            </div>
-            <p class="proj-tag">Real-Time UPI Fraud Detection <span class="sep">·</span> <em>Integration Lead</em></p>
-            <ul class="bullets">
-              <li>Built the Azure Functions backend powering real-time UPI scam classification for <strong>230M+ at-risk users</strong>, detecting 8 scam categories across Hindi, Hinglish and English via Azure OpenAI (o4-mini).</li>
-              <li>Integrated an Android SMS scanner and a live web dashboard through a shared API, delivering real-time scam alerts and an India-wide threat heatmap; automated deployments with GitHub Actions CI/CD.</li>
-            </ul>
-            <div class="chip-row">
-              <span class="chip">Python</span><span class="chip">Azure Functions</span>
-              <span class="chip">Azure OpenAI</span><span class="chip">Event Hub</span>
-              <span class="chip">GitHub Actions</span>
-            </div>
-            <a class="link-out" href="https://github.com/plum5522" target="_blank" rel="noopener">
-              View on GitHub
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-            </a>
-          </article>
-
-          <article class="card project-card">
-            <div class="proj-top">
-              <h4>SwaramPay</h4>
-              <span class="badge badge-win">Winner · Sarvam AI Track</span>
-            </div>
-            <p class="proj-tag">Voice-First UPI Payments Assistant <span class="sep">·</span> <em>Full-Stack Developer</em></p>
-            <ul class="bullets">
-              <li>Built the Flask backend, REST APIs and web portal for a voice-first UPI app enabling wallet-to-bank transfers and balance checks entirely by voice over a basic phone call — no smartphone needed — in <strong>9 Indian languages</strong> via Twilio.</li>
-              <li>Led the voice-biometric security layer using SpeechBrain ECAPA-TDNN embeddings with cosine-similarity matching, calibrated on live-call data to separate genuine users from impostors, plus a spoken-PIN step for high-value transfers.</li>
-            </ul>
-            <div class="chip-row">
-              <span class="chip">Python</span><span class="chip">Flask</span>
-              <span class="chip">Twilio</span><span class="chip">SpeechBrain</span>
-              <span class="chip">Sarvam AI</span>
-            </div>
-            <a class="link-out" href="https://github.com/plum5522" target="_blank" rel="noopener">
-              View on GitHub
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-            </a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ SKILLS ============ -->
-    <section class="section section-alt" id="skills">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">04 — Toolkit</p>
-          <h2>Skills</h2>
-        </div>
-
-        <div class="skills-grid">
-          <div class="card skill-card">
-            <h3>
-              <span class="skill-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="m8.5 8-4.5 4 4.5 4M15.5 8l4.5 4-4.5 4M13.5 5.5l-3 13"/></svg>
-              </span> Languages
-            </h3>
-            <div class="chip-row">
-              <span class="chip chip-accent">C++</span><span class="chip chip-accent">C</span>
-              <span class="chip chip-accent">Java</span><span class="chip chip-accent">Python</span>
-              <span class="chip chip-accent">SQL</span><span class="chip chip-accent">JavaScript</span>
-            </div>
-          </div>
-
-          <div class="card skill-card">
-            <h3>
-              <span class="skill-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M7 18.5a4 4 0 0 1-.5-7.97 5.5 5.5 0 0 1 10.6-1.5A3.75 3.75 0 0 1 17.5 18.5z"/></svg>
-              </span> Cloud &amp; DevOps
-            </h3>
-            <div class="chip-row">
-              <span class="chip chip-accent">Azure Functions</span><span class="chip chip-accent">Azure OpenAI</span>
-              <span class="chip chip-accent">Event Hub</span><span class="chip chip-accent">GitHub Actions</span>
-              <span class="chip chip-accent">CI/CD</span>
-            </div>
-          </div>
-
-          <div class="card skill-card">
-            <h3>
-              <span class="skill-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.7 6.7 5 5M19 19l-1.7-1.7M6.7 17.3 5 19M19 5l-1.7 1.7"/></svg>
-              </span> Frameworks &amp; Tools
-            </h3>
-            <div class="chip-row">
-              <span class="chip chip-accent">Flask</span><span class="chip chip-accent">REST APIs</span>
-              <span class="chip chip-accent">JavaFX</span><span class="chip chip-accent">MySQL</span>
-              <span class="chip chip-accent">JDBC</span><span class="chip chip-accent">Git</span>
-              <span class="chip chip-accent">HTML5 Canvas</span>
-            </div>
-          </div>
-
-          <div class="card skill-card">
-            <h3>
-              <span class="skill-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/><path d="M12 12.1 21 7.4M12 12.1v9.1M12 12.1 3 7.4"/></svg>
-              </span> Core Concepts
-            </h3>
-            <div class="chip-row">
-              <span class="chip chip-accent">Data Structures &amp; Algorithms</span>
-              <span class="chip chip-accent">OS Internals</span>
-              <span class="chip chip-accent">ACID Transactions</span>
-              <span class="chip chip-accent">Event-Driven Architecture</span>
-            </div>
+      <section class="stop" aria-label="FraudShield v2">
+        <div class="words">
+          <h2 class="write title chalk" data-multi>FraudShield v2</h2>
+          <p class="write line chalk c-blue">catches UPI scam messages before you pay</p>
+          <p class="write line chalk c-butter">built alone, running on Azure</p>
+          <p class="write line chalk c-peach">66 tests pass before anything ships</p>
+          <p class="write line chalk c-grey">0.997 AUC drops to 0.92 on new data, and I say so</p>
+          <div class="after">
+            <button class="btn" data-tour="fraud" data-part="0">how it works</button>
+            <button class="btn ghost" data-tour="fraud" data-part="last">code</button>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="art"><svg class="planet" data-planet="fraud" viewBox="-160 -160 320 320" role="img" aria-label="Chalk planet with a shield, blocking scam message bubbles"></svg></div>
+      </section>
 
-    <!-- ============ INTERESTS ============ -->
-    <section class="section" id="interests">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">05 — Away from the keyboard</p>
-          <h2>Interests &amp; Hobbies</h2>
-        </div>
+      <div class="gap" data-deco="twins"></div>
 
-        <div class="interest-grid">
-          <article class="card interest-card">
-            <span class="interest-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 12.8h.01M10 12.8h.01M13.5 12.8h.01M17 12.8h.01M8.2 15.6h7.6"/></svg>
-            </span>
-            <h3>Competitive Programming</h3>
-            <p>
-              Regular on LeetCode as <a href="https://leetcode.com/plum5522" target="_blank" rel="noopener">plum5522</a>,
-              working through data structures and algorithms in C++. It's the part of my week that keeps
-              the fundamentals sharp.
-            </p>
-          </article>
-
-          <article class="card interest-card">
-            <span class="interest-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" class="fill"><path d="M12 2.6c-1.9 2.6-7.4 6.1-7.4 10.3a4 4 0 0 0 6.4 3.2c-.2 1.9-.9 3.4-2 4.3h6c-1.1-.9-1.8-2.4-2-4.3a4 4 0 0 0 6.4-3.2c0-4.2-5.5-7.7-7.4-10.3z"/></svg>
-            </span>
-            <h3>Poker</h3>
-            <p>
-              I enjoy the maths behind the game far more than the bluffing — pot odds, expected value and
-              reading incomplete information. It's probability theory you can actually sit down and play.
-            </p>
-          </article>
-
-          <article class="card interest-card">
-            <span class="interest-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="7" cy="17.5" r="2.8"/><circle cx="18" cy="15.5" r="2.8"/><path d="M9.8 17.5V6.6l11-2.2v11.1"/><path d="M9.8 9.4 20.8 7.2"/></svg>
-            </span>
-            <h3>Music</h3>
-            <p>
-              Music runs through most of my working hours and a fair few of my free ones. Discovering new
-              artists and building playlists is my default way to unwind between deadlines.
-            </p>
-          </article>
-        </div>
-
-        <div class="card achievements">
-          <h3 class="sub-head sub-head-tight">Achievements &amp; Publications</h3>
-          <ul class="bullets bullets-lg">
-            <li><strong>Winner — Sarvam AI Track, HackPrix Season 3</strong> for SwaramPay, a voice-first UPI payments assistant.</li>
-            <li><strong>MIT Achiever's Scholarship</strong>, awarded for academic excellence at Manipal Institute of Technology.</li>
-            <li><strong>Publication:</strong> "Cosmic Ray Detection by Plastic Scintillator and SiPM," <em>Journal of Young Physicists</em> (2023); presented at the Harvard Science Research Conference.</li>
-            <li><strong>Volunteer Educator, Veer Eklavya Foundation</strong> — taught and mentored school students in Bihar.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section class="section section-alt" id="contact">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">06 — Say hello</p>
-          <h2>Contact</h2>
-          <p class="section-lead">
-            The fastest way to reach me is email, but I'm active on all of these.
-          </p>
-        </div>
-
-        <div class="contact-grid">
-          <a class="card contact-card" href="mailto:aryanbharti165@gmail.com">
-            <span class="contact-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 6.5L21 6"/></svg>
-            </span>
-            <span class="contact-body">
-              <span class="contact-label">Email</span>
-              <span class="contact-value">aryanbharti165@gmail.com</span>
-            </span>
-          </a>
-
-          <a class="card contact-card" href="tel:+917033490001">
-            <span class="contact-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5z"/></svg>
-            </span>
-            <span class="contact-body">
-              <span class="contact-label">Phone</span>
-              <span class="contact-value">+91 70334 90001</span>
-            </span>
-          </a>
-
-          <a class="card contact-card" href="https://github.com/plum5522" target="_blank" rel="noopener">
-            <span class="contact-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" class="fill"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-            </span>
-            <span class="contact-body">
-              <span class="contact-label">GitHub</span>
-              <span class="contact-value">github.com/plum5522</span>
-            </span>
-          </a>
-
-          <a class="card contact-card" href="https://www.linkedin.com/in/aryan-bharti-798587239" target="_blank" rel="noopener">
-            <span class="contact-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" class="fill"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9.5 9h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05 4 0 4.75 2.6 4.75 6V21h-4v-5.3c0-1.26-.02-2.9-1.78-2.9-1.78 0-2.05 1.38-2.05 2.8V21h-4z"/></svg>
-            </span>
-            <span class="contact-body">
-              <span class="contact-label">LinkedIn</span>
-              <span class="contact-value">aryan-bharti-798587239</span>
-            </span>
-          </a>
-
-          <a class="card contact-card" href="https://leetcode.com/plum5522" target="_blank" rel="noopener">
-            <span class="contact-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M14.5 4 7.8 10.8a3.2 3.2 0 0 0 0 4.5l3 3a3.2 3.2 0 0 0 4.5 0l2-2"/><path d="M9.5 13.5h9"/></svg>
-            </span>
-            <span class="contact-body">
-              <span class="contact-label">LeetCode</span>
-              <span class="contact-value">leetcode.com/plum5522</span>
-            </span>
-          </a>
-
-          <div class="card contact-card contact-static">
-            <span class="contact-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-            </span>
-            <span class="contact-body">
-              <span class="contact-label">Location</span>
-              <span class="contact-value">Manipal, Karnataka, India</span>
-            </span>
+      <section class="stop" aria-label="Verify">
+        <div class="words">
+          <h2 class="write title chalk" data-multi>Verify</h2>
+          <p class="write line chalk c-blue">is this photo real, or AI-made?</p>
+          <p class="write line chalk c-butter">97 to 99.8% on my test set</p>
+          <p class="write line chalk c-peach">but only 0.69 on newer generators</p>
+          <p class="write line chalk c-grey">one WhatsApp forward wiped 17 of 17 AI labels</p>
+          <div class="after">
+            <button class="btn" data-tour="verify" data-part="0">how it works</button>
+            <button class="btn ghost" data-tour="verify" data-part="last">code</button>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="art"><svg class="planet" data-planet="verify" viewBox="-160 -160 320 320" role="img" aria-label="Chalk planet made of pixels that get blockier toward its edge"></svg></div>
+      </section>
 
-  </main>
+      <div class="gap" data-deco="dust"></div>
 
-  <!-- ============ FOOTER ============ -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p class="footer-name">Aryan Bharti</p>
-      <p class="footer-note">Built with hand-written HTML &amp; CSS · Hosted on GitHub Pages</p>
-      <p class="footer-copy">&copy; <span id="year">2026</span> Aryan Bharti. All rights reserved.</p>
+      <section class="stop" aria-label="SwaramPay">
+        <div class="words">
+          <h2 class="write title chalk" data-multi>SwaramPay</h2>
+          <p class="write line chalk c-blue">pay by voice on a basic phone call</p>
+          <p class="write line chalk c-butter">in 9 Indian languages</p>
+          <p class="write line chalk c-peach">a team project. I built the voice login</p>
+          <p class="write line chalk c-grey">won the Sarvam AI track at HackPrix</p>
+          <div class="after">
+            <button class="btn" data-tour="swaram" data-part="0">how it works</button>
+            <button class="btn ghost" data-tour="swaram" data-part="last">code</button>
+          </div>
+        </div>
+        <div class="art"><svg class="planet" data-planet="swaram" viewBox="-160 -160 320 320" role="img" aria-label="Chalk ringed planet whose rings are sound waves"></svg></div>
+      </section>
+
+      <div class="gap" data-deco="moon2"></div>
+
+      <section class="stop" aria-label="Contact">
+        <div class="words">
+          <h2 class="write title chalk" data-multi>say hi</h2>
+          <p class="write line chalk c-blue">looking for SWE internships, Summer 2027</p>
+          <div class="after">
+            <a class="btn" href="mailto:aryanbharti165@gmail.com">email</a>
+            <a class="btn ghost" href="https://github.com/plum5522">GitHub</a>
+            <a class="btn ghost" href="https://linkedin.com/in/aryan-bharti-798587239">LinkedIn</a>
+            <a class="btn ghost" href="https://leetcode.com/u/plum5522">LeetCode</a>
+            <a class="btn ghost" href="resume.pdf">resume</a>
+          </div>
+        </div>
+        <div class="art"><svg class="planet" data-planet="home" viewBox="-160 -160 320 320" role="img" aria-label="Chalk Earth with a flag planted on top"></svg></div>
+        <footer class="credit">Chalk style inspired by the "Something Just Like This" lyric video by The Chainsmokers &amp; Coldplay. All drawings are original.</footer>
+      </section>
     </div>
-  </footer>
 
-  <script>
-    (function () {
-      var root = document.documentElement;
-      var btn = document.getElementById('themeBtn');
+    <svg id="kid" aria-hidden="true"></svg>
 
-      // Restore saved theme (falls back to the dark default if storage is unavailable).
-      try {
-        var saved = localStorage.getItem('theme');
-        if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
-      } catch (e) {}
+    <div id="inside" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
+      <svg id="scene" aria-hidden="true"></svg>
+      <div class="tour-card">
+        <p class="tour-step chalk"></p>
+        <h3 id="tour-title" class="chalk"></h3>
+        <p class="tour-body"></p>
+        <div class="tour-extra"></div>
+        <div class="tour-nav">
+          <button class="btn ghost" data-t="prev">back</button>
+          <button class="btn" data-t="next">next</button>
+          <button class="btn ghost" data-t="out">fly out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-      function syncLabel() {
-        var isDark = root.getAttribute('data-theme') !== 'light';
-        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-      }
-      syncLabel();
+<svg id="map" aria-hidden="true"></svg>
 
-      btn.addEventListener('click', function () {
-        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        root.setAttribute('data-theme', next);
-        syncLabel();
-        try { localStorage.setItem('theme', next); } catch (e) {}
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const C = { blue: "#8ea8c6", peach: "#d8977a", butter: "#d8cb8e", grey: "#c4c0b9", white: "#ebe6da", box: "#c9a56b" };
+  const PAL = [C.blue, C.butter, C.peach, C.grey];
+
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  /* ---------- chalk grain for the handwritten HTML text ---------- */
+  (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 180;
+    const x = c.getContext("2d"), img = x.createImageData(180, 180), r = rng(99);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = r();
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 0;
+      img.data[i + 3] = v < .16 ? 40 : 170 + r() * 85;
+    }
+    x.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty("--grain", `url(${c.toDataURL()})`);
+  })();
+
+  /* ---------- drawing helpers ---------- */
+  const smooth = pts => {
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  };
+  // loose hand-drawn ellipse arc from angle a0 to a1
+  const arcPts = (cx, cy, rx, ry, a0, a1, r, wob = 3, mod = () => 0, n = 26) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (a1 - a0) * i / n, k = 1 + mod(a);
+      pts.push([cx + (rx * k + (r() - .5) * wob) * Math.cos(a), cy + (ry * k + (r() - .5) * wob) * Math.sin(a)]);
+    }
+    return pts;
+  };
+  const loop = (cx, cy, rx, ry, r, wob = 3, mod) => {
+    const s = r() * 6.28;
+    return smooth(arcPts(cx, cy, rx, ry, s, s + 6.28 + .35, r, wob, mod, 28));
+  };
+  const blob = (cx, cy, rad, r, lumps = .28) => {
+    const f = [1 + r() * 2, 2 + r() * 3].map(Math.floor), ph = [r() * 6, r() * 6];
+    return loop(cx, cy, rad, rad * (.75 + r() * .4), r, 3, a => lumps * (Math.sin(a * (f[0] + 1) + ph[0]) * .6 + Math.sin(a * (f[1] + 2) + ph[1]) * .4));
+  };
+  const ink = (parent, d, color, w = 6, extra = {}) =>
+    el("path", Object.assign({ d, fill: "none", stroke: color, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink", pathLength: 1 }, extra), parent);
+  // dense crayon hatching inside any shape
+  let clipN = 0;
+  const hatch = (g, shapeD, box, color, r, { gap = 7, w = 5, op = .85, ang = -.9 } = {}) => {
+    const id = "cl" + (clipN++);
+    el("path", { d: shapeD }, el("clipPath", { id }, g));
+    const h = el("g", { "clip-path": `url(#${id})` }, g);
+    const [x0, y0, x1, y1] = box, span = Math.hypot(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+    for (let t = -span / 2; t < span / 2; t += gap * (.7 + r() * .6)) {
+      const ox = cx + nx * t, oy = cy + ny * t, j = (r() - .5) * 10;
+      ink(h, `M${ox - dx * span / 2 + j},${oy - dy * span / 2} Q${ox + (r() - .5) * 8},${oy + (r() - .5) * 8} ${ox + dx * span / 2 - j},${oy + dy * span / 2}`, color, w * (.7 + r() * .6), { opacity: op * (.65 + r() * .35) });
+    }
+    return h;
+  };
+  const circleD = (cx, cy, rad) => `M${cx - rad},${cy} a${rad},${rad} 0 1,0 ${rad * 2},0 a${rad},${rad} 0 1,0 ${-rad * 2},0`;
+
+  const rect = (x, y, w, h) => `M${x},${y} l${w},-1.5 l1.5,${h} l${-w},1 Z`;
+  const word = (g, x, y, txt, col, size = 22) => {
+    const t = el("text", { x, y, fill: col, "font-family": "Schoolbell, cursive", "font-size": size, "text-anchor": "middle" }, g);
+    t.textContent = txt; return t;
+  };
+
+  /* ---------- planets ---------- */
+  const draw = {
+    earth(svg) {
+      const r = rng(11), g = el("g", { filter: "url(#chalk)" }, svg);
+      [[-40, -40, 50], [48, 30, 38], [-30, 62, 22]].forEach(([x, y, s]) => {
+        const d = blob(x, y, s, r);
+        hatch(g, d, [x - s * 1.6, y - s * 1.6, x + s * 1.6, y + s * 1.6], C.blue, r, { gap: 6, w: 4.5 });
+        ink(g, d, C.blue, 5);
       });
-
-      // Mobile menu
-      var toggle = document.getElementById('navToggle');
-      var links = document.getElementById('navLinks');
-      toggle.addEventListener('click', function () {
-        var open = links.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      });
-      links.addEventListener('click', function (e) {
-        if (e.target.tagName === 'A') {
-          links.classList.remove('open');
-          toggle.setAttribute('aria-expanded', 'false');
+      ink(g, loop(0, 0, 120, 120, r, 3), C.peach, 8);
+      ink(g, loop(4, -6, 70, 12, r, 3), C.grey, 3, { opacity: .55 });
+    },
+    fraud(svg) {
+      const r = rng(23), g = el("g", { filter: "url(#chalk)" }, svg);
+      const body = loop(0, 0, 108, 108, r, 2);
+      hatch(g, body, [-120, -120, 120, 120], C.blue, r, { gap: 9, w: 4, op: .5, ang: -.6 });
+      ink(g, body, C.grey, 7);
+      const shield = "M0,-66 C26,-54 46,-54 60,-56 C62,0 42,42 0,70 C-42,42 -62,0 -60,-56 C-46,-54 -26,-54 0,-66 Z";
+      hatch(g, shield, [-70, -70, 70, 75], C.peach, r, { gap: 6, w: 4.5, op: .9 });
+      ink(g, shield, C.peach, 6);
+      ink(g, "M-24,2 L-6,22 L28,-20", C.butter, 9);
+      // orbit and message bubbles, gently swaying
+      const orbit = el("g", { class: "sway" }, g);
+      ink(orbit, smooth(arcPts(0, 0, 158, 46, 0, 6.6, r, 3)), C.grey, 2.5, { opacity: .5 });
+      const bubble = (x, y, blocked) => {
+        const col = blocked ? C.peach : C.white;
+        ink(orbit, `M${x - 26},${y - 14} Q${x - 28},${y - 18} ${x - 22},${y - 18} L${x + 24},${y - 17} Q${x + 28},${y - 16} ${x + 27},${y - 10} L${x + 26},${y + 8} Q${x + 25},${y + 13} ${x + 20},${y + 13} L${x - 8},${y + 13} L${x - 18},${y + 24} L${x - 16},${y + 13} L${x - 22},${y + 13} Q${x - 27},${y + 12} ${x - 26},${y + 7} Z`, col, 4);
+        [-10, 0, 10].forEach(dx => ink(orbit, `M${x + dx},${y - 2} l0.5,0.5`, col, 6));
+        if (blocked) ink(orbit, `M${x - 32},${y - 26} L${x + 34},${y + 30} M${x + 34},${y - 26} L${x - 32},${y + 30}`, C.butter, 6);
+      };
+      bubble(-150, -14, true); bubble(146, 24, true); bubble(30, -128, false);
+    },
+    verify(svg) {
+      const r = rng(37), g = el("g", { filter: "url(#chalk)" }, svg);
+      const clip = "M-112,0 a112,112 0 1,0 224,0 a112,112 0 1,0 -224,0";
+      const id = "cv" + (clipN++);
+      el("path", { d: clip }, el("clipPath", { id }, g));
+      const px = el("g", { "clip-path": `url(#${id})` }, g);
+      // pixels grow toward the edge, like a photo forwarded too many times
+      for (let y = -124; y < 124;) {
+        const rowS = 12 + (Math.abs(y) / 124) * 26;
+        for (let x = -124; x < 124;) {
+          const dist = Math.hypot(x, y) / 124, s = 12 + dist * 30;
+          if (r() < .62) {
+            const sq = `M${x + 2},${y + 2} l${s - 4},${(r() - .5) * 3} l${(r() - .5) * 3},${s - 4} l${-(s - 4)},0 Z`;
+            const col = [C.blue, C.blue, C.grey, C.butter][Math.floor(r() * 4)];
+            if (r() < .5) hatch(px, sq, [x, y, x + s, y + s], col, r, { gap: 4.5, w: 3, op: .8 });
+            ink(px, sq, col, 3.5, { opacity: .85 });
+          }
+          x += s;
         }
-      });
-
-      // Reveal sections as they scroll into view
-      var items = document.querySelectorAll('.section, .hero-inner');
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              io.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.08 });
-        items.forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
+        y += rowS;
       }
+      ink(g, loop(0, 0, 112, 112, r, 3), C.butter, 8);
+      // a phone with a forward arrow
+      ink(g, "M100,-150 l42,-2 l2,76 l-43,1 Z", C.grey, 5);
+      ink(g, "M112,-84 l16,0", C.grey, 4);
+      ink(g, "M88,-108 C64,-108 54,-98 48,-84 M76,-122 L90,-108 L76,-94", C.peach, 6);
+    },
+    swaram(svg) {
+      const r = rng(53), g = el("g", { filter: "url(#chalk)" }, svg);
+      const tilt = el("g", { transform: "rotate(-22)" }, g);
+      const rings = [[150, 40, 7, C.peach, 6], [174, 50, 5, C.blue, 5], [196, 60, 4, C.grey, 4]];
+      const wave = (rx, amp, i) => a => Math.sin(a * (16 + i * 5)) * amp / rx;
+      // back halves of the rings first, then the planet, then the front halves
+      const back = el("g", { class: "pulse" }, tilt);
+      rings.forEach(([rx, ry, amp, col, w], i) => ink(back, smooth(arcPts(0, 0, rx, ry, Math.PI, Math.PI * 2, r, 2, wave(rx, amp, i), 40)), col, w, { opacity: .8 }));
+      const body = loop(0, 0, 92, 92, r, 2);
+      el("path", { d: circleD(0, 0, 92), fill: "#13202a" }, tilt);
+      hatch(tilt, body, [-100, -100, 100, 100], C.butter, r, { gap: 6, w: 5, op: .9, ang: -.4 });
+      ink(tilt, body, C.butter, 6);
+      const front = el("g", { class: "pulse" }, tilt);
+      rings.forEach(([rx, ry, amp, col, w], i) => ink(front, smooth(arcPts(0, 0, rx, ry, 0, Math.PI, r, 2, wave(rx, amp, i), 40)), col, w));
+    },
+    airender(svg) {
+      const r = rng(61), g = el("g", { filter: "url(#chalk)" }, svg);
+      const R = 92;
+      const body = loop(0, 0, R, R, r, 2);
+      hatch(g, body, [-R, -R, R, R], C.blue, r, { gap: 11, w: 3.5, op: .3, ang: -.7 });
+      // meridians and parallels, like a wireframe mesh
+      [.25, .55, .85].forEach(k => ink(g, loop(0, 0, R * k, R, r, 1.5), C.blue, 3, { opacity: .85 }));
+      [-.6, -.25, .1, .45].forEach(k => {
+        const yy = R * k, rx = Math.sqrt(R * R - yy * yy);
+        ink(g, smooth(arcPts(0, yy, rx, rx * .22, 0, Math.PI * 2 + .2, r, 1.5, () => 0, 24)), C.grey, 3, { opacity: .8 });
+      });
+      ink(g, body, C.butter, 7);
+      // scan beam from a little camera
+      ink(g, rect(118, -116, 34, 22), C.peach, 4.5);
+      ink(g, loop(135, -105, 6, 6, r, 1), C.peach, 3.5);
+      ink(g, "M118,-100 L40,-40 M118,-110 L-20,-70", C.peach, 3, { opacity: .7, "stroke-dasharray": ".03 .03" });
+      word(el("g", {}, g), 0, 140, "under NDA", C.grey, 24);
+    },
+    home(svg) {
+      const r = rng(71), g = el("g", { filter: "url(#chalk)" }, svg);
+      [[30, -20, 46], [-50, 46, 32]].forEach(([x, y, s]) => {
+        const d = blob(x, y, s, r);
+        hatch(g, d, [x - s * 1.6, y - s * 1.6, x + s * 1.6, y + s * 1.6], C.blue, r, { gap: 6, w: 4.5 });
+        ink(g, d, C.blue, 5);
+      });
+      ink(g, loop(0, 0, 118, 118, r, 3), C.peach, 8);
+      ink(g, "M-40,-112 L-42,-196", C.grey, 5);
+      const flag = "M-42,-196 L18,-182 L-41,-164 Z";
+      hatch(g, flag, [-45, -200, 20, -160], C.butter, r, { gap: 5, w: 4 });
+      ink(g, flag, C.butter, 5);
+    }
+  };
+  const planets = [...document.querySelectorAll("svg.planet")];
+  planets.forEach(s => draw[s.dataset.planet](s));
+  const planetInks = planets.map(s => [...s.querySelectorAll(".ink")]);
 
-      document.getElementById('year').textContent = new Date().getFullYear();
-    })();
-  </script>
+  /* ---------- the kid in a cardboard rocket ---------- */
+  const kidSvg = document.getElementById("kid");
+  const kid = el("g", {}, kidSvg);
+  const kidInner = el("g", { filter: "url(#chalk)" }, kid);
+  const kr = rng(5);
+  const speed = el("g", { opacity: 0, class: "speed" }, kidInner);
+  [[-70, -8, 46], [-84, 6, 60], [-66, 20, 38]].forEach(([x, y, l]) => el("path", { d: `M${x},${y} l${-l},${(kr() - .5) * 4}`, stroke: C.grey, "stroke-width": 4, "stroke-linecap": "round", fill: "none" }, speed));
+  const flame = el("g", { class: "flame" }, kidInner);
+  el("path", { d: "M-48,-8 C-64,-14 -74,-2 -88,-6 C-76,4 -68,14 -48,12", stroke: C.peach, "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, flame);
+  el("path", { d: "M-48,-1 C-58,-4 -62,4 -70,3", stroke: C.butter, "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, flame);
+  // cape flowing back
+  const cape = "M-6,-34 C-24,-46 -46,-40 -66,-52 C-56,-36 -40,-30 -20,-22 Z";
+  el("path", { d: cape, fill: C.blue, opacity: .85 }, kidInner);
+  el("path", { d: cape, stroke: C.blue, "stroke-width": 3, fill: "none" }, kidInner);
+  // box
+  const box = "M-48,-16 L22,-18 L24,18 L-47,19 Z";
+  el("path", { d: box, fill: C.box, opacity: .9 }, kidInner);
+  for (let x = -44; x < 20; x += 7) el("path", { d: `M${x},-15 l${6 + kr() * 4},32`, stroke: "#a8834c", "stroke-width": 2.5, opacity: .8 }, kidInner);
+  el("path", { d: box, stroke: C.white, "stroke-width": 3.5, fill: "none", "stroke-linejoin": "round" }, kidInner);
+  el("path", { d: "M-12,0 L8,-1", stroke: "#7c5a2c", "stroke-width": 3, "stroke-linecap": "round" }, kidInner);
+  el("path", { d: "M22,-18 L48,0 L24,18 Z", fill: C.peach, stroke: C.white, "stroke-width": 3.5, "stroke-linejoin": "round" }, kidInner);
+  // kid: body, head, arm reaching forward
+  el("path", { d: "M-12,-18 L-10,-34 L6,-34 L8,-18", fill: C.grey, stroke: C.white, "stroke-width": 3, "stroke-linejoin": "round" }, kidInner);
+  el("circle", { cx: -1, cy: -46, r: 12, fill: "#13202a", stroke: C.white, "stroke-width": 3 }, kidInner);
+  el("path", { d: "M-13,-50 C-10,-62 8,-64 12,-50 C4,-56 -4,-56 -13,-50 Z", fill: C.butter, stroke: C.butter, "stroke-width": 2 }, kidInner);
+  el("circle", { cx: 5, cy: -45, r: 1.8, fill: C.white }, kidInner);
+  el("path", { d: "M2,-39 q4,3 8,-1", stroke: C.white, "stroke-width": 2, fill: "none", "stroke-linecap": "round" }, kidInner);
+  el("path", { d: "M4,-30 L30,-40", stroke: C.white, "stroke-width": 4, "stroke-linecap": "round" }, kidInner);
 
+  /* ---------- sky layers: stars, dust, a moon or two ---------- */
+  const far = document.getElementById("far"), mid = document.getElementById("mid"), trailSvg = document.getElementById("trail");
+  const scribbleStar = (g, x, y, s, col, r, op) => {
+    const k = Math.floor(r() * 3);
+    const d = k === 0 ? `M${x - s},${y} L${x + s},${y} M${x},${y - s} L${x + s * .2},${y + s}`
+            : k === 1 ? `M${x - s},${y + s * .4} C${x},${y - s * 1.4} ${x + s},${y + s} ${x - s * .2},${y + s * .2} C${x - s},${y - s * .6} ${x + s},${y - s} ${x + s},${y + s * .3}`
+            : `M${x},${y - s} L${x + s * .3},${y + s} M${x - s},${y - s * .2} L${x + s},${y + s * .3}`;
+    el("path", { d, stroke: col, "stroke-width": 2.4, fill: "none", "stroke-linecap": "round", opacity: op }, g);
+  };
+
+  /* ---------- write-on text ---------- */
+  const splitWrite = (node, r) => {
+    const text = node.textContent, multi = node.hasAttribute("data-multi");
+    node.setAttribute("aria-label", text);
+    node.textContent = "";
+    let k = Math.floor(r() * 4);
+    const chars = [];
+    text.split(" ").forEach((word, wi) => {
+      if (wi) node.appendChild(document.createTextNode(" "));
+      const wsp = document.createElement("span");
+      wsp.className = "word"; wsp.setAttribute("aria-hidden", "true");
+      [...word].forEach(chr => {
+        const s = document.createElement("span");
+        s.className = "ch" + (multi ? " c-" + ["blue", "butter", "peach", "grey"][(k++) % 4] : "");
+        s.textContent = chr;
+        s.style.transform = `rotate(${((r() - .5) * 7).toFixed(1)}deg) translateY(${((r() - .5) * 4).toFixed(1)}px)`;
+        wsp.appendChild(s); chars.push(s);
+      });
+      node.appendChild(wsp);
+    });
+    return chars;
+  };
+  const stopsEls = [...document.querySelectorAll(".stop")];
+  const wr = rng(17);
+  const stopText = stopsEls.map(st => {
+    const writes = [...st.querySelectorAll(".write")].map(n => ({ n, chars: splitWrite(n, wr) }));
+    const total = writes.reduce((a, w) => a + w.chars.length, 0);
+    return { writes, total, after: st.querySelector(".after"), lastP: -1 };
+  });
+
+  const setWrite = (i, p) => {
+    const T = stopText[i];
+    if (Math.abs(T.lastP - p) < .002) return;
+    T.lastP = p;
+    let budget = clamp(p / (i === stopText.length - 1 ? .6 : .82)) * T.total;
+    const isIntro = i === 0;
+    T.writes.forEach((w, wi) => {
+      const shown = Math.floor(clamp(budget, 0, w.chars.length));
+      w.chars.forEach((c, ci) => c.classList.toggle("on", ci < shown));
+      // in the intro, earlier lines fade back a little, like lyric lines do
+      if (isIntro && wi > 0) w.n.classList.toggle("dim", budget > w.chars.length + 14 && wi < T.writes.length - 1);
+      budget -= w.chars.length;
+    });
+    if (T.after) T.after.classList.toggle("on", p > .86);
+  };
+  const setDraw = (i, p) => {
+    const inks = planetInks[i], n = inks.length;
+    inks.forEach((e, k) => {
+      const a = (k / n) * .6, local = clamp((p - a) / .4);
+      e.style.strokeDashoffset = (1 - local).toFixed(3);
+      e.style.strokeDasharray = "1 1";
+    });
+  };
+
+  /* ---------- layout and the scroll timeline ---------- */
+  const scroller = document.getElementById("scroller"), world = document.getElementById("world"), stage = document.getElementById("stage");
+  const mapSvg = document.getElementById("map");
+  let touring = false, W, H, stops = [], segs = [], total = 0, kidX = 0, worldW = 0, trailDots = [], shownDots = 0, mapDot;
+
+  const decorate = () => {
+    document.querySelectorAll(".gap").forEach(gp => {
+      gp.innerHTML = "";
+      const s = el("svg", { viewBox: "0 0 400 400", preserveAspectRatio: "xMidYMid meet", style: "position:absolute;inset:0;width:100%;height:100%;overflow:visible" }, null);
+      gp.appendChild(s);
+      const g = el("g", { filter: "url(#chalkStill)" }, s), r = rng(gp.dataset.deco.length * 31);
+      const kind = gp.dataset.deco;
+      if (kind === "moon" || kind === "moon2") {
+        const cx = kind === "moon" ? 200 : 150, cy = kind === "moon" ? 110 : 300, R = 46;
+        const d = `M${cx + R * .5},${cy - R} A${R},${R} 0 1,0 ${cx + R * .6},${cy + R * .9} A${R * .78},${R * .78} 0 1,1 ${cx + R * .5},${cy - R} Z`;
+        hatch(g, d, [cx - R, cy - R, cx + R, cy + R], C.butter, r, { gap: 4, w: 4, op: .95 });
+        ink(g, d, C.butter, 5, { class: "" });
+      }
+      if (kind === "twins") {
+        [[120, 120, 20], [290, 300, 13]].forEach(([x, y, R]) => {
+          const d = loop(x, y, R, R, r, 2);
+          hatch(g, d, [x - R, y - R, x + R, y + R], C.butter, r, { gap: 3.5, w: 3.5, op: .95 });
+          ink(g, d, C.butter, 4, { class: "" });
+        });
+      }
+      if (kind === "comet") {
+        const hd = loop(300, 110, 14, 14, r, 2);
+        hatch(g, hd, [280, 90, 320, 130], C.white, r, { gap: 3.5, w: 3.5, op: .95 });
+        ink(g, hd, C.white, 4, { class: "" });
+        [[0, C.peach], [12, C.butter], [-12, C.blue]].forEach(([o, col]) => el("path", { d: `M290,${118 + o * .4} C220,${150 + o} 150,${190 + o} 60,${230 + o * 1.5}`, stroke: col, "stroke-width": 4, fill: "none", "stroke-linecap": "round", opacity: .75 }, g));
+      }
+      if (kind === "dust") {
+        for (let i = 0; i < 110; i++) {
+          const a = r() * 6.28, d = Math.pow(r(), .7) * 150;
+          el("circle", { cx: 200 + Math.cos(a) * d * 1.3, cy: 210 + Math.sin(a) * d, r: .8 + r() * 1.8, fill: C.butter, opacity: .3 + r() * .6 }, g);
+        }
+      }
+    });
+  };
+
+  const paintSky = () => {
+    far.innerHTML = ""; mid.innerHTML = "";
+    const r = rng(7);
+    const fw = worldW * .18 + W, mw = worldW * .45 + W;
+    far.setAttribute("width", fw); far.setAttribute("height", H); far.style.width = fw + "px";
+    mid.setAttribute("width", mw); mid.setAttribute("height", H); mid.style.width = mw + "px";
+    const fg = el("g", { filter: "url(#chalkStill)" }, far);
+    for (let i = 0; i < fw * H / 5200; i++) el("circle", { cx: r() * fw, cy: r() * H, r: .7 + r() * 1.3, fill: [C.butter, C.grey, C.butter][Math.floor(r() * 3)], opacity: .25 + r() * .45 }, fg);
+    const mg = el("g", { filter: "url(#chalkStill)" }, mid);
+    for (let i = 0; i < mw * H / 26000; i++) scribbleStar(mg, r() * mw, r() * H, 4 + r() * 6, r() < .8 ? C.butter : C.grey, r, .55 + r() * .4);
+  };
+
+  const measure = () => {
+    W = stage.clientWidth; H = stage.clientHeight;
+    worldW = world.scrollWidth;
+    decorate();
+    const wRect = world.getBoundingClientRect(), sRect = stage.getBoundingClientRect();
+    stops = stopsEls.map((st, i) => {
+      const a = st.querySelector(".art").getBoundingClientRect();
+      const cx = a.left - wRect.left + a.width / 2, cy = a.top - sRect.top + a.height / 2, rad = a.height / 2 * .76;
+      return { x: st.offsetLeft, cx, cy, land: cy - rad - 22, dwell: (i === 0 ? 1.4 : 1.25) * H };
+    });
+    kidX = stops[0].cx - stops[0].x;
+    segs = []; let s = 0;
+    stops.forEach((st, i) => {
+      segs.push({ type: "dwell", i, s0: s, s1: s + st.dwell }); s += st.dwell;
+      if (i < stops.length - 1) {
+        const len = (stops[i + 1].x - st.x) / W * .85 * H;
+        segs.push({ type: "fly", i, s0: s, s1: s + len }); s += len;
+      }
+    });
+    total = s;
+    scroller.style.height = (total + H) + "px";
+    paintSky();
+
+    // pre-draw the whole flight path as chalk dots, revealed in order behind the rocket
+    trailSvg.innerHTML = "";
+    trailSvg.setAttribute("width", worldW); trailSvg.setAttribute("height", H); trailSvg.style.width = worldW + "px";
+    trailDots = [];
+    const tg = el("g", { fill: C.butter }, trailSvg);
+    let last = null, acc = 0;
+    const r = rng(3);
+    for (let q = 0; q <= total; q += 3) {
+      const st = stateAt(q);
+      if (st.seg.type === "dwell") { last = null; continue; }
+      const sp = Math.hypot(st.vx, st.vy) || 1;
+      const x = st.cam + kidX + st.dx - 58 * st.vx / sp, y = st.y + 2 - 58 * st.vy / sp;
+      if (last) acc += Math.hypot(x - last[0], y - last[1]);
+      last = [x, y];
+      if (acc >= 15) {
+        acc = 0;
+        const d = el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: (1.6 + r() * 1.4).toFixed(1), opacity: (.45 + r() * .4).toFixed(2), style: "display:none" }, tg);
+        trailDots.push({ q, d });
+      }
+    }
+    shownDots = 0;
+
+    // little journey map
+    mapSvg.innerHTML = "";
+    const mw = mapSvg.clientWidth || 300;
+    el("path", { d: `M6,11 L${mw - 6},11`, stroke: C.grey, "stroke-width": 2, "stroke-dasharray": "2 8", "stroke-linecap": "round", opacity: .6 }, mapSvg);
+    stops.forEach((st, i) => {
+      const seg = segs.find(z => z.type === "dwell" && z.i === i);
+      el("circle", { cx: 6 + (mw - 12) * ((seg.s0 + seg.s1) / 2 / total), cy: 11, r: 4.5, fill: "none", stroke: [C.peach, C.blue, C.peach, C.blue, C.butter, C.peach][i], "stroke-width": 2 }, mapSvg);
+    });
+    mapDot = el("circle", { cx: 6, cy: 11, r: 3.5, fill: C.butter }, mapSvg);
+    cur = target = clamp(scrollY, 0, total);
+    render(true);
+  };
+
+  const smoothstep = v => v * v * (3 - 2 * v);
+  // where the rocket is at scroll position s (world x, screen y)
+  const posAt = s => {
+    s = clamp(s, 0, total);
+    const seg = segs.find(z => s <= z.s1) || segs[segs.length - 1];
+    const t = clamp((s - seg.s0) / (seg.s1 - seg.s0));
+    if (seg.type === "dwell") return { seg, t, cam: stops[seg.i].x, dx: 0, y: stops[seg.i].land };
+    const a = stops[seg.i], b = stops[seg.i + 1], i = seg.i;
+    // on loop flights the camera slows down mid-flight so the loop reads as a loop
+    const u = i % 2 === 0 ? t + .82 * Math.sin(Math.PI * 2 * t) / (Math.PI * 2) : t;
+    const e = ease(clamp(u));
+    const narrow = W < 760;
+    const top = narrow ? 130 : 80, bottom = narrow ? H * .5 : H - 90;
+    // lift off, clear the planet, dive into the open sky, then come back up to land
+    const env = Math.sin(Math.PI * clamp((e - .1) / .8));
+    const base = a.land + (b.land - a.land) * e - 45 * Math.sin(Math.PI * e);
+    const valley = narrow ? H * .38 : H * .58;
+    let y = base + (valley - base) * env;
+    // S-shaped swoops in the middle of the flight
+    const waves = [1.5, 2, 1.5, 2.5][i % 4], amp = H * (narrow ? .05 : .09);
+    y += amp * Math.sin(Math.PI * 2 * waves * e + (i % 2 ? Math.PI : 0)) * env;
+    // a loop-de-loop halfway through every other flight
+    let dx = 0;
+    if (i % 2 === 0) {
+      const l0 = .36, l1 = .64;
+      if (t > l0 && t < l1) {
+        const th = Math.PI * 2 * smoothstep((t - l0) / (l1 - l0)), R = narrow ? 52 : Math.min(H * .13, 105);
+        dx = R * Math.sin(th) * 1.2;
+        y -= R * (1 - Math.cos(th));
+      }
+    }
+    y = clamp(y, top, bottom);
+    return { seg, t, cam: a.x + (b.x - a.x) * e, dx, y };
+  };
+  const stateAt = s => {
+    const p = posAt(s), q = posAt(s + 4);
+    const vx = (q.cam + q.dx) - (p.cam + p.dx), vy = q.y - p.y;
+    return Object.assign(p, { vx, vy });
+  };
+
+  /* ---------- render loop ---------- */
+  let cur = 0, target = 0, tick = 0, kidPose = { x: 0, y: 0, ang: 0 };
+  const far$ = far, mid$ = mid;
+  const render = force => {
+    const st = stateAt(cur);
+    world.style.transform = `translate3d(${-st.cam.toFixed(1)}px,0,0)`;
+    far$.style.transform = `translate3d(${(-st.cam * .18).toFixed(1)}px,0,0)`;
+    mid$.style.transform = `translate3d(${(-st.cam * .45).toFixed(1)}px,0,0)`;
+    // reveal trail dots up to the rocket's current position
+    while (shownDots < trailDots.length && trailDots[shownDots].q <= cur) trailDots[shownDots++].d.style.display = "";
+    while (shownDots > 0 && trailDots[shownDots - 1].q > cur) trailDots[--shownDots].d.style.display = "none";
+
+    // rocket follows the curve: it points where it's heading, including upside down in a loop
+    const fast = clamp(Math.hypot(st.vx, st.vy) / 5);
+    const flying = st.seg.type === "fly";
+    const ang = flying ? Math.atan2(st.vy, st.vx) * 57.3 : 0;
+    const bob = reduce ? 0 : Math.sin(tick / 22) * (flying ? 1.5 : 3);
+    kidPose = { x: kidX + st.dx, y: st.y + bob, ang };
+    if (!touring) kid.setAttribute("transform", `translate(${(kidX + st.dx).toFixed(1)},${(st.y + bob).toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    speed.setAttribute("opacity", fast.toFixed(2));
+    flame.setAttribute("transform", `scale(${(1 + fast * .6 + (reduce ? 0 : (tick % 6 < 3 ? .08 : -.08))).toFixed(2)},1)`);
+
+    // text writes on during each stop; planets draw in as you approach them
+    stops.forEach((_, i) => {
+      const dw = segs.find(z => z.type === "dwell" && z.i === i);
+      const wp = cur < dw.s0 ? 0 : cur > dw.s1 ? 1 : (cur - dw.s0) / (dw.s1 - dw.s0);
+      setWrite(i, i === 0 ? wp * 1.0 : wp);
+      let dp;
+      if (i === 0) dp = 1;
+      else {
+        const fl = segs.find(z => z.type === "fly" && z.i === i - 1);
+        dp = cur >= dw.s0 ? 1 : clamp((cur - (fl.s0 + (fl.s1 - fl.s0) * .25)) / ((fl.s1 - fl.s0) * .75));
+      }
+      if (stops[i].lastDraw === undefined || Math.abs(stops[i].lastDraw - dp) > .004 || force) { setDraw(i, dp); stops[i].lastDraw = dp; }
+    });
+    const here = st.seg.i + (st.seg.type === "fly" && st.t > .5 ? 1 : 0);
+    document.querySelectorAll("nav [data-go]").forEach(b => b.classList.toggle("here", +b.dataset.go === here && here > 0));
+    mapDot.setAttribute("cx", 6 + ((mapSvg.clientWidth || 300) - 12) * (cur / total));
+  };
+
+  const loopFrame = () => {
+    tick++;
+    if (touring) { requestAnimationFrame(loopFrame); return; }
+    const maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    target = clamp(scrollY / maxS, 0, 1) * total;
+    if (reduce) cur = target; else cur += (target - cur) * .1;
+    if (Math.abs(target - cur) < .3) cur = target;
+    render();
+    requestAnimationFrame(loopFrame);
+  };
+
+  // chalk "boil": redraw the wobble a few times a second, like hand-drawn animation
+  if (!reduce) {
+    const boil = document.getElementById("boil");
+    let b = 0;
+    setInterval(() => {
+      b = (b + 1) % 4;
+      boil.setAttribute("seed", 1 + b);
+      document.documentElement.style.setProperty("--gx", (b * 37) + "px");
+      document.documentElement.style.setProperty("--gy", (b * 23) + "px");
+    }, 140);
+  }
+
+
+  /* ---------- inside a planet: fly part to part ---------- */
+  const bubbleAt = (g, x, y, col) => {
+    ink(g, `M${x - 26},${y - 14} Q${x - 28},${y - 18} ${x - 22},${y - 18} L${x + 24},${y - 17} Q${x + 28},${y - 16} ${x + 27},${y - 10} L${x + 26},${y + 8} Q${x + 25},${y + 13} ${x + 20},${y + 13} L${x - 8},${y + 13} L${x - 18},${y + 24} L${x - 16},${y + 13} L${x - 22},${y + 13} Q${x - 27},${y + 12} ${x - 26},${y + 7} Z`, col, 4);
+  };
+  const arrow = (g, d, tip, col) => { ink(g, d, col, 4); ink(g, tip, col, 4); };
+  const ICON = {
+    api(g, r) {
+      bubbleAt(g, -30, -16, C.white);
+      [-40, -30, -20].forEach(x => ink(g, `M${x},-18 l.5,.5`, C.white, 5));
+      arrow(g, "M-2,-12 C8,-18 14,-6 20,-4", "M13,-10 L21,-4 L13,1", C.butter);
+      ink(g, rect(18, -8, 40, 52), C.blue, 5);
+      ink(g, "M24,6 l28,0 M24,18 l28,0 M24,30 l18,0", C.grey, 3);
+    },
+    signals(g, r) {
+      const nodes = [[-46, -22], [-26, 6], [-48, 30], [-14, -26], [-6, 22]];
+      [[0, 1], [1, 2], [0, 3], [3, 1], [1, 4], [2, 4]].forEach(([a, b]) => ink(g, `M${nodes[a][0]},${nodes[a][1]} L${nodes[b][0]},${nodes[b][1]}`, C.grey, 2.5));
+      nodes.forEach(([x, y]) => ink(g, loop(x, y, 6, 6, r, 1), C.blue, 4));
+      [14, 32, 50].forEach((x, k) => {
+        ink(g, loop(x, -14 + k * 4, 6, 6, r, 1), C.peach, 3.5);
+        ink(g, `M${x},${-8 + k * 4} L${x},${12 + k * 4} M${x - 8},${2 + k * 4} L${x + 8},${2 + k * 4} M${x},${12 + k * 4} L${x - 6},${24 + k * 4} M${x},${12 + k * 4} L${x + 6},${24 + k * 4}`, C.peach, 3.5);
+      });
+      ink(g, "M-30,44 C-10,52 10,52 30,44", C.butter, 4);
+    },
+    db(g, r) {
+      ink(g, loop(-6, -28, 34, 10, r, 1), C.blue, 5);
+      ink(g, "M-40,-28 L-40,28 M28,-28 L28,28", C.blue, 5);
+      ink(g, "M-40,0 C-40,14 28,14 28,0 M-40,28 C-40,42 28,42 28,28", C.blue, 5);
+      ink(g, "M24,14 C24,0 46,0 46,14", C.butter, 4);
+      ink(g, rect(18, 14, 34, 26), C.butter, 4.5);
+      ink(g, "M35,22 l0,8", C.butter, 4);
+    },
+    ci(g, r) {
+      [-44, -24, -4].forEach(x => { ink(g, rect(x - 8, -40, 16, 16), C.grey, 3); ink(g, `M${x - 5},${-32} l4,5 l8,-10`, C.butter, 4); });
+      arrow(g, "M-24,-16 L-24,0", "M-30,-6 L-24,1 L-18,-6", C.grey);
+      ink(g, rect(-44, 6, 40, 30), C.blue, 4.5);
+      ink(g, "M-44,16 l40,0 M-44,26 l40,0 M-30,6 l0,30 M-16,6 l0,30", C.blue, 2.5);
+      arrow(g, "M2,20 L16,20", "M10,14 L17,20 L10,26", C.grey);
+      ink(g, "M22,34 C10,34 10,16 24,16 C26,2 46,2 50,14 C64,12 66,34 52,34 Z", C.peach, 4.5);
+    },
+    cache(g, r) {
+      ink(g, rect(-42, -30, 50, 60), C.blue, 5);
+      ink(g, "M-30,-12 l26,0 M-30,4 l26,0 M-24,-22 l-4,36 M-10,-22 l-4,36", C.butter, 4);
+      ink(g, loop(30, -4, 10, 10, r, 1), C.peach, 4);
+      ink(g, "M40,-4 L60,-4 M52,-4 l0,8 M58,-4 l0,6", C.peach, 4);
+    },
+    shelf(g, r) {
+      ink(g, "M-50,-6 L50,-6 M-50,36 L50,36", C.grey, 4);
+      [[-44, C.blue], [-12, C.butter], [20, C.blue]].forEach(([x, col]) => ink(g, rect(x, -34, 24, 26), col, 4));
+      [[-44, C.peach], [-12, C.blue]].forEach(([x, col]) => ink(g, rect(x, 8, 24, 26), col, 4));
+      arrow(g, "M30,18 C44,10 50,0 46,-14", "M40,-10 L46,-16 L51,-9", C.butter);
+    },
+    bars(g, r) {
+      ink(g, "M-48,40 L52,40 M-48,40 L-48,-44", C.grey, 3.5);
+      const b1 = rect(-34, -36, 30, 76); hatch(g, b1, [-36, -40, 0, 42], C.butter, r, { gap: 5, w: 3.5 }); ink(g, b1, C.butter, 4);
+      const b2 = rect(14, 6, 30, 34); hatch(g, b2, [12, 2, 46, 42], C.peach, r, { gap: 5, w: 3.5 }); ink(g, b2, C.peach, 4);
+      word(g, -19, -44, "97%", C.butter, 18); word(g, 29, -2, "0.69", C.peach, 18);
+    },
+    forward(g, r) {
+      ink(g, rect(-46, -42, 40, 76), C.grey, 4.5);
+      ink(g, rect(-40, -34, 28, 46), C.blue, 3);
+      ink(g, rect(-38, -30, 20, 12), C.butter, 3);
+      word(g, -28, -20, "AI", C.butter, 13);
+      ink(g, "M-42,-36 L-12,-6", C.peach, 5);
+      arrow(g, "M4,-8 C20,-24 36,-20 46,-6", "M38,-10 L47,-5 L44,-15", C.peach);
+      ink(g, rect(30, 0, 26, 36), C.grey, 4);
+    },
+    phone(g, r) {
+      ink(g, rect(-22, -46, 40, 88), C.grey, 5);
+      ink(g, rect(-15, -38, 26, 22), C.blue, 3.5);
+      for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) ink(g, `M${-10 + xx * 10},${-4 + yy * 11} l.5,.5`, C.butter, 5);
+      [26, 38, 50].forEach((x, k) => ink(g, `M${x},${-20 - k * 6} C${x + 10},${-6} ${x + 10},${6} ${x},${20 + k * 6}`, C.peach, 4, { opacity: 1 - k * .2 }));
+    },
+    wave(g, r) {
+      ink(g, smooth(Array.from({ length: 13 }, (_, k) => [-54 + k * 4.5, Math.sin(k * 1.3) * (8 + (k % 4) * 5)])), C.peach, 4.5);
+      arrow(g, "M8,0 L24,0", "M18,-6 L25,0 L18,6", C.grey);
+      for (let k = 0; k < 6; k++) ink(g, loop(40, -30 + k * 12, 4, 4, r, 1), [C.blue, C.butter][k % 2], 3.5);
+      ink(g, "M32,-38 L30,38 M48,-38 L50,38", C.grey, 2.5);
+    },
+    angle(g, r) {
+      arrow(g, "M-40,30 L40,-24", "M30,-24 L41,-25 L36,-15", C.blue);
+      arrow(g, "M-40,30 L44,6", "M34,2 L45,6 L36,13", C.butter);
+      ink(g, "M2,2 C8,8 10,12 10,18", C.peach, 4);
+      ink(g, "M18,30 l6,7 l12,-14", C.peach, 5);
+    },
+    pin(g, r) {
+      bubbleAt(g, 0, -6, C.white);
+      word(g, 0, 2, "* * * *", C.butter, 22);
+      ink(g, rect(-50, 26, 20, 22), C.butter, 4); ink(g, "M-46,26 C-46,16 -34,16 -34,26", C.butter, 4);
+      word(g, 30, 46, "₹₹₹", C.peach, 20);
+    },
+    code(g, r) {
+      word(g, 0, 16, "</>", C.butter, 58);
+      ink(g, "M-50,34 C-20,42 20,42 50,34", C.peach, 4);
+    }
+  };
+
+  const TOURS = {
+    fraud: { stop: 2, name: "FraudShield v2", color: C.peach, href: "https://github.com/plum5522/fraudshieldv2", linkText: "open on GitHub", parts: [
+      { icon: "api", label: "the API", title: "a message comes in", body: "Someone pastes a suspicious SMS. The FastAPI service pulls out every UPI ID, phone number and link in it before anything else happens." },
+      { icon: "signals", label: "two signals", title: "two signals, one verdict", body: "A TF-IDF and logistic regression model scores the wording, and crowd reports score the UPI IDs, numbers and links. Together they catch a reworded scam once its UPI ID has been reported. On a dataset it never saw, AUC fell from 0.997 to 0.92, and I report both." },
+      { icon: "db", label: "Postgres", title: "votes that can't be gamed", body: "Reports are the easiest thing to abuse. Reporter IDs are HMAC-hashed, requests have a sliding-window rate limit, and PostgreSQL itself allows one vote per person per identifier (UNIQUE plus ON CONFLICT). I fired 50 reports at once to prove it." },
+      { icon: "ci", label: "CI to Azure", title: "ships only when tests pass", body: "GitHub Actions runs 66 tests against a real Postgres. Only an image that passed gets pushed and deployed to Azure Container Apps." },
+      { icon: "code", label: "code", title: "the code", body: "Python, FastAPI, PostgreSQL, SQLAlchemy, scikit-learn, Docker, GitHub Actions and Azure Container Apps. Built alone, as a clean rebuild of my hackathon project." }
+    ] },
+    verify: { stop: 3, name: "Verify", color: C.blue, href: "https://github.com/plum5522/verify", linkText: "open on GitHub", parts: [
+      { icon: "cache", label: "hash + cache", title: "upload, hash, cache", body: "Uploads are validated and hashed with SHA-256. Results are cached by hash plus model version, so a model update never serves a stale answer. Median response is 190 ms on a CPU." },
+      { icon: "shelf", label: "model registry", title: "swappable models", body: "Detectors sit behind a registry, so I can swap them without touching the API: a fine-tuned EfficientNet-B0 and a frozen CLIP ViT-L/14 linear probe. Scores near the middle come back as \"inconclusive\" instead of a guess." },
+      { icon: "bars", label: "the result", title: "the honest result", body: "On held-out data the detectors scored 97 to 99.8%. On four newer generators the best AUC was 0.69. I split by image pair so near-duplicates couldn't leak, which is why I trust that gap." },
+      { icon: "forward", label: "the forward", title: "why it's needed", body: "AI images can carry labels (C2PA, IPTC), but one WhatsApp forward stripped them from 17 of the 17 images I tested. The label can't be trusted, so the image itself has to be checked." },
+      { icon: "code", label: "code", title: "the code", body: "Python, PyTorch, CLIP, FastAPI and SQLite. Built alone." }
+    ] },
+    swaram: { stop: 4, name: "SwaramPay", color: C.butter, href: "https://github.com/sarangan19/swaramPay", linkText: "open the team repo", parts: [
+      { icon: "phone", label: "the call", title: "a basic phone call", body: "People without smartphones call a number to pay or check their balance by voice, in 9 Indian languages, through Twilio and Sarvam AI. This was a team hackathon project." },
+      { icon: "wave", label: "voice to numbers", title: "voice to numbers", body: "My part was the voice login. SpeechBrain's ECAPA-TDNN model turns a few seconds of speech into an embedding, a list of numbers that captures how someone sounds." },
+      { icon: "angle", label: "the match", title: "is it really you?", body: "The caller's embedding is compared with the one saved at enrollment using cosine similarity. I tuned the cut-off on live calls, trading off letting impostors in against locking real users out." },
+      { icon: "pin", label: "spoken PIN", title: "big transfers need more", body: "Large transfers also need a spoken PIN, so a voice match alone can't move serious money." },
+      { icon: "code", label: "code", title: "the code", body: "Python, SpeechBrain (ECAPA-TDNN), Twilio and Sarvam AI. The repo is the team's; the voice-login layer is mine." }
+    ] }
+  };
+
+  const inside = document.getElementById("inside"), scene = document.getElementById("scene");
+  const card = inside.querySelector(".tour-card");
+  const navEl = document.querySelector("nav");
+  let T = null, part = 0, spots = [], sKid = null, sPos = null, flying = null, opener = null, savedY = 0;
+
+  const animate = (dur, step, done) => {
+    if (reduce || dur === 0) { step(1); done && done(); return; }
+    const t0 = performance.now();
+    const f = now => {
+      const k = clamp((now - t0) / dur);
+      step(k);
+      if (k < 1) requestAnimationFrame(f); else done && done();
+    };
+    requestAnimationFrame(f);
+  };
+  const pose = (node, x, y, ang, sc = 1, face = 1) =>
+    node.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(sc * face).toFixed(3)},${sc.toFixed(3)}) rotate(${ang.toFixed(1)})`);
+
+  // rocket flies along a swooping curve between two points
+  const flyKid = (node, from, to, dur, done, { s0 = 1, s1 = 1, lift = 140 } = {}) => {
+    const cx = (from.x + to.x) / 2, cy = Math.min(from.y, to.y) - lift - Math.abs(to.x - from.x) * .15;
+    const at = u => [(1 - u) * (1 - u) * from.x + 2 * (1 - u) * u * cx + u * u * to.x, (1 - u) * (1 - u) * from.y + 2 * (1 - u) * u * cy + u * u * to.y];
+    const sp = node.querySelector(".speed");
+    animate(dur, k => {
+      const u = ease(k), [x, y] = at(u), [x2, y2] = at(Math.min(1, u + .02));
+      const vx = x2 - x, vy = y2 - y, face = vx < -.2 ? -1 : 1;
+      const ang = k < 1 ? Math.atan2(vy, Math.abs(vx) || .001) * 57.3 : 0;
+      pose(node, x, y, ang, s0 + (s1 - s0) * u, face);
+      if (sp) sp.setAttribute("opacity", (Math.sin(Math.PI * k) * .9).toFixed(2));
+    }, done);
+  };
+
+  const buildScene = () => {
+    const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 760;
+    scene.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    scene.innerHTML = "";
+    const r = rng(T.stop * 13);
+    const sky = el("g", { filter: "url(#chalkStill)" }, scene);
+    for (let i = 0; i < w * h / 16000; i++) scribbleStar(sky, r() * w, r() * h, 3 + r() * 5, r() < .8 ? C.butter : C.grey, r, .4 + r() * .4);
+    // the planet's surface curving across the bottom
+    const g = el("g", { filter: "url(#chalk)" }, scene);
+    const gx = narrow ? w * .5 : w * .68, gy = narrow ? h * 1.05 : h * 1.72, gr = narrow ? h * .56 : h * .98;
+    const ground = loop(gx, gy, gr, gr, r, 4);
+    hatch(g, ground, [gx - gr, gy - gr, gx + gr, gy + gr], T.color, r, { gap: 14, w: 5, op: .28, ang: -.5 });
+    ink(g, ground, T.color, 8);
+    for (let k = 0; k < 7; k++) {
+      const a = -Math.PI / 2 + (r() - .5) * 1.4, d = gr * (.75 + r() * .2);
+      ink(g, smooth(arcPts(gx + Math.cos(a) * d, gy + Math.sin(a) * d, 26 + r() * 30, 8 + r() * 6, Math.PI, Math.PI * 2, r, 2, () => 0, 8)), T.color, 4, { opacity: .6 });
+    }
+    // parts of the project, spread across the sky above the surface
+    const P = narrow
+      ? [[.2, .17], [.52, .11], [.82, .19], [.68, .36], [.3, .37]]
+      : [[.5, .34], [.66, .19], [.84, .3], [.86, .58], [.64, .55]];
+    const S = narrow ? .62 : Math.min(1.15, h / 720);
+    spots = P.map(([fx, fy]) => ({ x: fx * w, y: fy * h, S }));
+    const trail = el("g", { filter: "url(#chalkStill)" }, scene);
+    for (let k = 0; k < spots.length - 1; k++) {
+      const a = spots[k], b = spots[k + 1];
+      el("path", { d: `M${a.x},${a.y} Q${(a.x + b.x) / 2},${Math.min(a.y, b.y) - 60 * S} ${b.x},${b.y}`, fill: "none", stroke: C.grey, "stroke-width": 2.5, "stroke-dasharray": "2 12", "stroke-linecap": "round", opacity: .45 }, trail);
+    }
+    T.parts.forEach((pt, k) => {
+      const pg = el("g", { class: "part", transform: `translate(${spots[k].x},${spots[k].y}) scale(${S})` }, scene);
+      const ig = el("g", { filter: "url(#chalk)" }, pg);
+      ICON[pt.icon](ig, r);
+      word(el("g", { filter: "url(#chalkStill)" }, pg), 0, 78, pt.label, C.grey, 22);
+      pg.addEventListener("click", () => goPart(k));
+      pg.style.cursor = "pointer";
+      spots[k].g = pg;
+    });
+    // draw everything in
+    const inks = [...scene.querySelectorAll(".ink")];
+    inks.forEach(e => { e.style.strokeDasharray = "1 1"; e.style.strokeDashoffset = "1"; });
+    requestAnimationFrame(() => requestAnimationFrame(() => inks.forEach((e, k) => { e.style.transitionDelay = (.2 + (k / inks.length) * .9).toFixed(2) + "s"; e.style.strokeDashoffset = "0"; })));
+    sKid = kid.cloneNode(true);
+    scene.appendChild(sKid);
+  };
+
+  const perch = k => ({ x: spots[k].x + 4, y: spots[k].y - 70 * spots[k].S });
+
+  const showCard = k => {
+    const pt = T.parts[k], n = T.parts.length;
+    card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+    card.style.setProperty("--accent", T.color);
+    card.querySelector(".tour-step").textContent = `${T.name}, part ${k + 1} of ${n}`;
+    card.querySelector("h3").textContent = pt.title;
+    card.querySelector(".tour-body").textContent = pt.body;
+    const extra = card.querySelector(".tour-extra");
+    extra.innerHTML = "";
+    if (pt.icon === "code") {
+      const a = document.createElement("a");
+      a.className = "btn"; a.href = T.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = T.linkText;
+      extra.appendChild(a);
+    }
+    card.querySelector('[data-t="prev"]').disabled = k === 0;
+    card.querySelector('[data-t="next"]').disabled = k === n - 1;
+    spots.forEach((sp, i) => sp.g.classList.toggle("on", i === k));
+  };
+
+  const goPart = k => {
+    if (flying || k === part || k < 0 || k >= T.parts.length) return;
+    flying = true;
+    const from = sPos, to = perch(k);
+    showCard(k);
+    flyKid(sKid, from, to, 950, () => { flying = false; sPos = to; part = k; }, { s0: spots[0].S, s1: spots[0].S });
+    part = k;
+  };
+
+  const openTour = (key, startAt, btn) => {
+    if (touring) return;
+    T = TOURS[key]; opener = btn; touring = true; savedY = scrollY;
+    document.body.classList.add("touring");
+    world.inert = true; navEl.inert = true;
+    const art = stopsEls[T.stop].querySelector(".art").getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const px = art.left - sr.left + art.width / 2, py = art.top - sr.top + art.height / 2;
+    inside.style.setProperty("--ix", px + "px"); inside.style.setProperty("--iy", py + "px");
+    // dive into the planet
+    flyKid(kid, { x: kidPose.x, y: kidPose.y }, { x: px, y: py }, 700, null, { s0: 1, s1: .15, lift: 60 });
+    setTimeout(() => {
+      buildScene();
+      inside.hidden = false;
+      void inside.offsetWidth;
+      inside.classList.add("open");
+      const first = startAt === "last" ? T.parts.length - 1 : 0;
+      part = first;
+      showCard(first);
+      sPos = { x: px, y: py };
+      flying = true;
+      pose(sKid, px, py, 0, .15);
+      flyKid(sKid, sPos, perch(first), 1100, () => { flying = false; sPos = perch(first); }, { s0: .15, s1: spots[0].S, lift: 90 });
+      card.querySelector(first === T.parts.length - 1 ? ".tour-extra a" : '[data-t="next"]')?.focus({ preventScroll: true });
+    }, reduce ? 0 : 380);
+  };
+
+  const closeTour = () => {
+    if (!touring || flying === "out") return;
+    flying = "out";
+    const art = stopsEls[T.stop].querySelector(".art").getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const px = art.left - sr.left + art.width / 2, py = art.top - sr.top + art.height / 2;
+    flyKid(sKid, sPos, { x: px, y: py }, 600, null, { s0: spots[0].S, s1: .15, lift: 60 });
+    setTimeout(() => {
+      inside.classList.remove("open");
+      setTimeout(() => {
+        inside.hidden = true;
+        flyKid(kid, { x: px, y: py }, { x: kidPose.x, y: kidPose.y }, 700, () => {
+          touring = false; flying = null;
+          document.body.classList.remove("touring");
+          world.inert = false; navEl.inert = false;
+          scrollTo({ top: savedY });
+          opener?.focus({ preventScroll: true });
+        }, { s0: .15, s1: 1, lift: 80 });
+      }, reduce ? 0 : 700);
+    }, reduce ? 0 : 350);
+  };
+
+  document.querySelectorAll("[data-tour]").forEach(b => b.addEventListener("click", () => openTour(b.dataset.tour, b.dataset.part, b)));
+  card.querySelector('[data-t="prev"]').addEventListener("click", () => goPart(part - 1));
+  card.querySelector('[data-t="next"]').addEventListener("click", () => goPart(part + 1));
+  card.querySelector('[data-t="out"]').addEventListener("click", closeTour);
+  addEventListener("keydown", e => {
+    if (!touring) return;
+    if (e.key === "Escape") closeTour();
+    if (e.key === "ArrowRight") goPart(part + 1);
+    if (e.key === "ArrowLeft") goPart(part - 1);
+  });
+  ["wheel", "touchmove"].forEach(ev => inside.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+
+  /* ---------- navigation and focus ---------- */
+  const goTo = i => {
+    const dw = segs.find(z => z.type === "dwell" && z.i === i);
+    scrollTo({ top: i === 0 ? 0 : dw.s0 + (dw.s1 - dw.s0) * .92, behavior: reduce ? "auto" : "smooth" });
+  };
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); goTo(+b.dataset.go); }));
+  // keyboard users: tabbing to a link inside another planet flies there
+  world.addEventListener("focusin", e => {
+    const i = stopsEls.indexOf(e.target.closest(".stop"));
+    const dw = segs.find(z => z.type === "dwell" && z.i === i);
+    if (dw && (scrollY < dw.s0 || scrollY > dw.s1)) { scrollTo({ top: dw.s1 - 2 }); cur = target = dw.s1 - 2; }
+  });
+
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(measure, 160); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); requestAnimationFrame(loopFrame); });
+})();
+</script>
 </body>
 </html>
